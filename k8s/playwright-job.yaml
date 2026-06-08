@@ -1,0 +1,43 @@
+# Run Playwright tests as a one-off Job.
+# Build and push your image first, then update the image name below.
+#
+# Example:
+#   docker build -t your-registry/playwright-tests:latest .
+#   docker push your-registry/playwright-tests:latest
+#   kubectl apply -f k8s/playwright-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: playwright-tests
+  labels:
+    app: playwright-tests
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: playwright-tests
+    spec:
+      restartPolicy: OnFailure
+      # Required for Chromium in containers (see Playwright Docker docs)
+      hostIPC: true
+      containers:
+        - name: playwright
+          # Replace with your image (e.g. your-registry/playwright-tests:latest)
+          image: playwright_ts_project:latest
+          imagePullPolicy: IfNotPresent
+          command: ["npx", "playwright", "test"]
+          env:
+            - name: CI
+              value: "true"
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "2000m"
+      # Use a node that can run Docker/containers with hostIPC if your cluster restricts it
+      # tolerations: []
+      # nodeSelector: {}

@@ -1,0 +1,22 @@
+# AWS CodeBuild - variante con Docker (misma imagen que usas en local/K8s)
+# Requiere: Enable privileged mode en el proyecto CodeBuild
+version: 0.2
+
+env:
+  variables:
+    CI: "true"
+
+phases:
+  pre_build:
+    commands:
+      - docker version
+  build:
+    commands:
+      - docker build -t playwright_ts_project:latest .
+      - docker run --rm --ipc=host --init playwright_ts_project:latest
+
+artifacts:
+  files:
+    - playwright-report/**/*
+    - test-results/**/*
+  discard-paths: no

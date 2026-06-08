@@ -1,0 +1,21 @@
+# Run Playwright tests locally with Docker Compose.
+#
+# Build and run:
+#   docker compose build
+#   docker compose run --rm playwright
+#
+# Run a subset of tests:
+#   docker compose run --rm playwright npx playwright test src/tests/ui/
+services:
+  playwright:
+    build: .
+    image: playwright_ts_project:latest
+    # Recommended for Chromium (see Playwright Docker docs)
+    ipc: host
+    init: true
+    # Optional: mount report output to host
+    volumes:
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+    environment:
+      - CI=true

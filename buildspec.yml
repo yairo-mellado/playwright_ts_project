@@ -1,0 +1,24 @@
+# AWS CodeBuild - ejecutar tests Playwright (sin Docker, ideal para free tier)
+# Requiere: proyecto CodeBuild con imagen estándar Linux y Node.js 20
+version: 0.2
+
+env:
+  variables:
+    CI: "true"
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+    commands:
+      - npm ci
+      - npx playwright install --with-deps
+  build:
+    commands:
+      - npx playwright test
+
+artifacts:
+  files:
+    - playwright-report/**/*
+    - test-results/**/*
+  discard-paths: no

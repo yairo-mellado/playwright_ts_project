@@ -1,0 +1,40 @@
+# Optional: run Playwright tests on a schedule (e.g. nightly).
+# Update the image name and schedule (cron expression) as needed.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: playwright-tests
+  labels:
+    app: playwright-tests
+spec:
+  # Run daily at 2 AM (adjust timezone per your cluster)
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: playwright-tests
+        spec:
+          restartPolicy: OnFailure
+          hostIPC: true
+          containers:
+            - name: playwright
+              image: playwright_ts_project:latest
+              imagePullPolicy: IfNotPresent
+              command: ["npx", "playwright", "test"]
+              env:
+                - name: CI
+                  value: "true"
+              resources:
+                requests:
+                  memory: "1Gi"
+                  cpu: "500m"
+                limits:
+                  memory: "2Gi"
+                  cpu: "2000m"
