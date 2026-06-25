@@ -1,5 +1,7 @@
 # Probar Playwright en AWS CodeBuild (gratis)
 
+> **Setup rápido:** ver también [DEPLOYMENT.md](DEPLOYMENT.md)
+
 CodeBuild ofrece **100 minutos de build al mes gratis** (no expiran). Es la forma más sencilla de correr tus tests en AWS sin pagar EKS.
 
 ---
@@ -114,6 +116,7 @@ Un run típico de esta suite: ~5–15 min la primera vez, ~3–8 min después (c
 
 | Error | Qué hacer |
 |-------|-----------|
+| **Cannot have more than 0 builds in queue** | Cuenta AWS Free Plan: CodeBuild no permite builds concurrentes. Usa **GitHub Actions** o cambia a **Paid plan** (conservas créditos free tier). |
 | `playwright install` falla | Usa imagen `standard:7.0` y Node 20 en el proyecto. |
 | Tests timeout | Sube compute a `general1.medium` (ya no es free tier) o reduce browsers en CI. |
 | Sin reportes en S3 | Revisa permisos del rol de CodeBuild al bucket S3. |

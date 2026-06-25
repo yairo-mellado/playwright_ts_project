@@ -1,7 +1,11 @@
 node_modules/
+dist/
 playwright-report/
 test-results/
-*.zip
+.env
+.env.*
 *.log
+*.zip
 *.mp4
 *.webm
+.DS_Store
